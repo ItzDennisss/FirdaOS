@@ -1,5 +1,5 @@
 FROM docker.io/library/debian:stable-slim AS packettracer
-COPY CiscoPacketTracer*.deb /tmp/pt.deb
+ADD https://archive.org/download/cisco-packet-tracer-901-ubuntu-64bit_202612/CiscoPacketTracer_901_Ubuntu_64bit.deb /tmp/pt.deb
 RUN dpkg-deb -x /tmp/pt.deb /tmp/deb \
     && cd /tmp && /tmp/deb/opt/pt/packettracer.AppImage --appimage-extract > /dev/null
 
