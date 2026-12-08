@@ -1,0 +1,38 @@
+name: Inspect (temporary)
+on:
+  push:
+    branches: [ 'claude/**' ]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump Plasma defaults from the image
+        run: |
+          docker run --rm -i quay.io/almalinuxorg/almalinux-bootc:10 bash -s <<'SCRIPT'
+          set +e
+          dnf install -y epel-release >/dev/null 2>&1 && crb enable >/dev/null 2>&1
+          dnf install -y plasma-desktop sddm konsole gtk3 >/tmp/dnf.log 2>&1; tail -3 /tmp/dnf.log
+          echo "=== default target"; systemctl get-default; ls -l /usr/lib/systemd/system/default.target /etc/systemd/system/default.target
+          echo "=== /opt"; ls -ld /opt /var/opt; readlink -f /opt
+          echo "=== os-release"; cat /usr/lib/os-release; ls -l /etc/os-release
+          echo "=== kdeglobals"; cat /etc/xdg/kdeglobals; ls /etc/xdg/ | head -50
+          echo "=== rpm -ql kde-settings-plasma"; rpm -ql kde-settings-plasma | head -80
+          echo "=== rpm -ql kde-settings"; rpm -ql kde-settings | head -60
+          echo "=== look-and-feel dirs"; ls -la /usr/share/plasma/look-and-feel/
+          for d in /usr/share/plasma/look-and-feel/*; do echo "--- $d"; find $d -maxdepth 3 | sort | head -40; done
+          echo "=== fedora kickoff.js"; cat /usr/share/plasma/look-and-feel/org.fedoraproject.fedora.desktop/contents/plasmoidsetupscripts/org.kde.plasma.kickoff.js
+          echo "=== fedoradark kickoff.js"; ls -l /usr/share/plasma/look-and-feel/org.fedoraproject.fedoradark.desktop/contents/plasmoidsetupscripts/
+          echo "=== 00-start-here-2.js"; cat /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/00-start-here-2.js
+          echo "=== shell updates"; ls /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/ | head -80
+          echo "=== layout.js"; cat /usr/share/plasma/shells/org.kde.plasma.desktop/contents/layout.js
+          echo "=== layouts in LnF"; find /usr/share/plasma -name '*layout*'
+          echo "=== defaults files"; for f in /usr/share/plasma/look-and-feel/*/contents/defaults; do echo "--- $f"; cat $f; done
+          echo "=== wallpapers"; ls /usr/share/wallpapers /usr/share/plasma/wallpapers 2>&1 | head -30
+          echo "=== plasma-apply-wallpaperimage"; command -v plasma-apply-wallpaperimage kreadconfig6 kwriteconfig6 qdbus6 qdbus-qt6 gtk-update-icon-cache update-desktop-database kbuildsycoca6
+          echo "=== autostart"; ls /etc/xdg/autostart /usr/share/applications | head -5; ls /etc/xdg/autostart
+          echo "=== sessions"; ls /usr/share/wayland-sessions /usr/share/xsessions 2>&1
+          echo "=== sddm conf"; ls /etc/sddm.conf.d /usr/lib/sddm/sddm.conf.d 2>&1; cat /usr/lib/sddm/sddm.conf.d/*.conf /etc/sddm.conf.d/* 2>&1 | head -40
+          echo "=== icon themes"; ls /usr/share/icons; ls /usr/share/icons/hicolor | head; grep -rl "start-here" /usr/share/icons/breeze 2>/dev/null | head -3; find /usr/share/icons -name 'start-here*' | head -30
+          echo "=== fedora-logos / generic-logos"; rpm -qa | grep -Ei 'logos|plasma-lookandfeel|kde-settings'
+          echo "=== plasmashell version"; plasmashell --version
+          SCRIPT
