@@ -19,11 +19,12 @@ export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE XDG_SESSION_TYPE=wayland 
 export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1
 export WAYLAND_DISPLAY=wayland-test QT_QPA_PLATFORM=wayland
 APPLETS=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
-cp /usr/bin/kwin_wayland /tmp/kwin_nocap; /tmp/kwin_nocap --virtual --no-lockscreen --no-global-shortcuts --socket wayland-test >/tmp/kwin.log 2>&1 &
-for i in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/wayland-test" ] && break; sleep 1; done
-ls -l "$XDG_RUNTIME_DIR"
+echo "--- kwin diag"; /usr/bin/kwin_wayland --version 2>&1 | head -3; cp /usr/bin/kwin_wayland /tmp/kwin_nocap; QT_QPA_PLATFORM=offscreen timeout 8 /tmp/kwin_nocap --virtual --no-lockscreen --socket wayland-test 2>&1 | head -15
+export QT_QPA_PLATFORM=offscreen
+unset WAYLAND_DISPLAY
+export XDG_SESSION_TYPE=x11
 plasmashell >/tmp/plasmashell.log 2>&1 &
-sleep 3; tail -5 /tmp/kwin.log
+sleep 5; tail -8 /tmp/plasmashell.log
 for i in $(seq 1 60); do [ -s "$APPLETS" ] && break; sleep 1; done
 sleep 20
 echo "--- appletsrc after first start (launcher + wallpaper)"
