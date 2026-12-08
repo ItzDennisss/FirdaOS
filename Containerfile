@@ -57,6 +57,13 @@ RUN printf '%s\n' \
         'X-KDE-autostart-phase=2' \
         > /etc/xdg/autostart/firdaos-apply-wallpaper.desktop
 
+# Default Global Theme: Breeze Dark. The F is light grey, so it needs a dark
+# panel to be visible (the stock Breeze theme has a light one). This is only a
+# system default: users can still pick another theme in System Settings.
+RUN test -d /usr/share/plasma/look-and-feel/org.kde.breezedark.desktop \
+    && printf '[KDE]\nLookAndFeelPackage=org.kde.breezedark.desktop\n' > /etc/xdg/kdeglobals \
+    && test "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)" = "org.kde.breezedark.desktop"
+
 COPY --from=putty /putty-root/usr/ /usr/
 COPY --from=packettracer /tmp/squashfs-root/ /opt/pt/
 
