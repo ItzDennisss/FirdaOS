@@ -3,6 +3,9 @@ name: Build and Push
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]   # build only, to verify the image before merging
+  workflow_dispatch:
 
 jobs:
   build-and-push:
@@ -22,6 +25,7 @@ jobs:
           containerfiles: ./Containerfile
 
       - uses: redhat-actions/push-to-registry@v3
+        if: github.event_name != 'pull_request'
         with:
           image: ${{ steps.build.outputs.image }}
           tags: ${{ steps.build.outputs.tags }}
