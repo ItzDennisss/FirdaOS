@@ -21,6 +21,7 @@ echo "--- tools"; command -v dbus-run-session dbus-daemon dbus-launch kwin_wayla
 echo "--- repoquery"; dnf repoquery --available --qf '%{name}-%{version}' dolphin plasma-nm kscreen plasma-systemmonitor kdeplasma-addons 2>&1 | tail -10
 
 echo "=== headless Plasma test"
+dnf install -y dbus-daemon >/tmp/dbus-install.log 2>&1; tail -2 /tmp/dbus-install.log; command -v dbus-run-session
 useradd -m -u 1000 tester
 mkdir -p /run/user/1000 && chown tester:tester /run/user/1000 && chmod 700 /run/user/1000
 cp /usr/share/wallpapers/FirdaOS/firdaos-wallpaper.png /home/tester/custom.png && chown tester: /home/tester/custom.png

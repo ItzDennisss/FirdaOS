@@ -12,11 +12,13 @@ RUN dnf install -y gcc make cmake gtk3-devel perl \
 
 FROM quay.io/almalinuxorg/almalinux-bootc:10
 
-# Desktop: KDE Plasma 6 (EPEL + CRB) with the SDDM login manager.
+# Desktop: KDE Plasma 6 (EPEL + CRB) with the SDDM login manager, plus the
+# essentials a usable desktop needs: file manager (dolphin), network applet
+# (plasma-nm) and display settings (kscreen).
 # (The base image already boots into graphical.target.)
 RUN dnf install -y epel-release \
     && crb enable \
-    && dnf install -y fastfetch plasma-desktop sddm konsole gtk3 \
+    && dnf install -y fastfetch plasma-desktop sddm konsole gtk3 dolphin plasma-nm kscreen \
     && systemctl enable sddm \
     && dnf clean all \
     && rm -f /var/log/dnf*.log /var/log/hawkey.log
