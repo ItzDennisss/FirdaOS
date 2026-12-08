@@ -8,18 +8,6 @@ ls -l /usr/share/plasma/look-and-feel/*/contents/plasmoidsetupscripts/org.kde.pl
 ls -l /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/firdaos-launcher-icon.js
 grep -E '^(NAME|PRETTY_NAME|LOGO|VERSION_ID|ID)=' /usr/lib/os-release
 desktop-file-validate /etc/xdg/autostart/firdaos-apply-wallpaper.desktop && echo "desktop file valid"
-echo "=== diagnostics"
-for f in /usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/layouts/org.kde.plasma.desktop-layout.js \
-         /usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js \
-         /usr/share/plasma/look-and-feel/org.fedoraproject.fedora.desktop/contents/layouts/org.kde.plasma.desktop-layout.js; do
-  echo "--- $f"; cat "$f"; done
-echo "--- fedora metadata"; cat /usr/share/plasma/look-and-feel/org.fedoraproject.fedora.desktop/metadata.json | head -30
-echo "--- LookAndFeelPackage grep"; grep -rn "LookAndFeelPackage" /etc /usr/share/kde* /usr/share/plasma 2>/dev/null | head
-echo "--- kdedefaults"; ls -la /usr/share/kdedefaults 2>&1
-echo "--- kickoff icon default"; grep -rn -B2 -A3 'name="icon"' /usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/config/main.xml
-echo "--- tools"; command -v dbus-run-session dbus-daemon dbus-launch kwin_wayland plasmashell desktop-file-validate
-echo "--- repoquery"; dnf repoquery --available --qf '%{name}-%{version}' dolphin plasma-nm kscreen plasma-systemmonitor kdeplasma-addons 2>&1 | tail -10
-
 echo "=== headless Plasma test"
 dnf install -y dbus-daemon >/tmp/dbus-install.log 2>&1; tail -2 /tmp/dbus-install.log; command -v dbus-run-session
 useradd -m -u 1000 tester
@@ -31,10 +19,11 @@ export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE XDG_SESSION_TYPE=wayland 
 export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1
 export WAYLAND_DISPLAY=wayland-test QT_QPA_PLATFORM=wayland
 APPLETS=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
-kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --socket wayland-test >/tmp/kwin.log 2>&1 &
+cp /usr/bin/kwin_wayland /tmp/kwin_nocap; /tmp/kwin_nocap --virtual --no-lockscreen --no-global-shortcuts --socket wayland-test >/tmp/kwin.log 2>&1 &
 for i in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/wayland-test" ] && break; sleep 1; done
 ls -l "$XDG_RUNTIME_DIR"
 plasmashell >/tmp/plasmashell.log 2>&1 &
+sleep 3; tail -5 /tmp/kwin.log
 for i in $(seq 1 60); do [ -s "$APPLETS" ] && break; sleep 1; done
 sleep 20
 echo "--- appletsrc after first start (launcher + wallpaper)"
